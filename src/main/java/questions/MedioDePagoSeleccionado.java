@@ -8,8 +8,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
-import tasks.SeleccionarMedioDePago;
 import userinterfaces.PaginaPortalPagosEmpresas;
+import utils.NormalizadorTexto;
 
 public class MedioDePagoSeleccionado implements Question<Boolean> {
 
@@ -25,7 +25,7 @@ public class MedioDePagoSeleccionado implements Question<Boolean> {
 
   @Override
   public Boolean answeredBy(Actor actor) {
-    if (SeleccionarMedioDePago.esOpcionPseNequiDaviplata(medioDePagoEsperado)) {
+    if (NormalizadorTexto.esOpcionPseNequiDaviplata(medioDePagoEsperado)) {
       boolean logoPseVisible =
           PaginaPortalPagosEmpresas.MEDIO_PAGO_PSE_SELECCIONADO.resolveFor(actor).isVisible();
       String valorFormaPago =
@@ -38,7 +38,7 @@ public class MedioDePagoSeleccionado implements Question<Boolean> {
     List<WebElement> selectoresClaro = driver.findElements(By.cssSelector("#select"));
     for (WebElement selector : selectoresClaro) {
       if (selector.isDisplayed()
-          && SeleccionarMedioDePago.coincideMedioDePago(selector.getText(), medioDePagoEsperado)) {
+          && NormalizadorTexto.coincideTextoFlexible(selector.getText(), medioDePagoEsperado)) {
         return true;
       }
     }
@@ -47,7 +47,7 @@ public class MedioDePagoSeleccionado implements Question<Boolean> {
     for (WebElement selectElement : selectsNativos) {
       if (selectElement.isDisplayed()) {
         String seleccionado = new Select(selectElement).getFirstSelectedOption().getText();
-        if (SeleccionarMedioDePago.coincideMedioDePago(seleccionado, medioDePagoEsperado)) {
+        if (NormalizadorTexto.coincideTextoFlexible(seleccionado, medioDePagoEsperado)) {
           return true;
         }
       }

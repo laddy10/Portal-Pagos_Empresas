@@ -40,10 +40,10 @@ Nota: desde Chrome 136 no se puede automatizar el perfil por defecto (`...\Chrom
 por eso se usa un perfil dedicado con la sesión de Google iniciada.
 
 ```powershell
-# 1ra vez: si reCAPTCHA pide imágenes, el test espera (180 s) a que lo resuelva a mano
-.\gradlew.bat clean test --tests runners.GeneralRunner "-Dcucumber.options=--tags @recaptcha_sesion_persistente"
-
-# Siguientes ejecuciones: revisar en consola RECAPTCHA_RESULTADO=APROBADO_SIN_DESAFIO
+# Escenarios disponibles: @pago_pse, @pago_tarjeta_credito_debito, @pago_boton_bancolombia
+.\gradlew.bat clean test --tests runners.GeneralRunner "-Dcucumber.options=--tags @pago_pse"
+.\gradlew.bat clean test --tests runners.GeneralRunner "-Dcucumber.options=--tags @pago_tarjeta_credito_debito"
+.\gradlew.bat clean test --tests runners.GeneralRunner "-Dcucumber.options=--tags @pago_boton_bancolombia"
 ```
 
 Propiedades: `-Dperfil.chrome.dir=<ruta>`, `-Drecaptcha.manual=false`,

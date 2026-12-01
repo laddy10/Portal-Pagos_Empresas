@@ -4,7 +4,6 @@ import static net.serenitybdd.screenplay.matchers.WebElementStateMatchers.isClic
 import static net.serenitybdd.screenplay.matchers.WebElementStateMatchers.isVisible;
 
 import interactions.CapturarEvidencia;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import net.serenitybdd.screenplay.Actor;
@@ -21,6 +20,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import userinterfaces.PaginaPortalPagosEmpresas;
+import utils.NormalizadorTexto;
 
 public class SeleccionarMedioDePago implements Task {
 
@@ -67,7 +67,7 @@ public class SeleccionarMedioDePago implements Task {
         Click.on(PaginaPortalPagosEmpresas.SELECTOR_MEDIO_DE_PAGO),
         CapturarEvidencia.titulada("Apertura del selector de medios de pago"));
 
-    if (esOpcionPseNequiDaviplata(medioDePago)) {
+    if (NormalizadorTexto.esOpcionPseNequiDaviplata(medioDePago)) {
       actor.attemptsTo(
           WaitUntil.the(
                   PaginaPortalPagosEmpresas.OPCION_MEDIO_PAGO_PSE_NEQUI_DAVIPLATA, isVisible())
@@ -101,7 +101,7 @@ public class SeleccionarMedioDePago implements Task {
   private static void seleccionarEnSelectNativo(WebElement selectElement, String objetivo) {
     Select select = new Select(selectElement);
     for (WebElement option : select.getOptions()) {
-      if (coincideMedioDePago(option.getText(), objetivo)) {
+      if (NormalizadorTexto.coincideTextoFlexible(option.getText(), objetivo)) {
         option.click();
         return;
       }
@@ -141,7 +141,8 @@ public class SeleccionarMedioDePago implements Task {
   private static WebElement buscarCoincidencia(List<WebElement> elementos, String objetivo) {
     for (WebElement elemento : elementos) {
       try {
-        if (elemento.isDisplayed() && coincideMedioDePago(elemento.getText(), objetivo)) {
+        if (elemento.isDisplayed()
+            && NormalizadorTexto.coincideTextoFlexible(elemento.getText(), objetivo)) {
           return elemento;
         }
       } catch (Exception ignorado) {
@@ -149,44 +150,5 @@ public class SeleccionarMedioDePago implements Task {
       }
     }
     return null;
-  }
-
-  public static boolean esOpcionPseNequiDaviplata(String objetivo) {
-    String norm = normalizar(objetivo);
-    return norm.contains("pse") || (norm.contains("nequi") && norm.contains("daviplata"));
-  }
-
-  public static boolean coincideMedioDePago(String textoActual, String objetivo) {
-    String actualNorm = normalizar(textoActual);
-    String objetivoNorm = normalizar(objetivo);
-    if (actualNorm.isEmpty() || objetivoNorm.isEmpty()) {
-      return false;
-    }
-    if (actualNorm.contains(objetivoNorm)) {
-      return true;
-    }
-    // Permite coincidir si el portal usa otro separador (ej. "/", espacio o guion)
-    String[] palabrasClave = objetivoNorm.split("[^a-z0-9]+");
-    int validas = 0;
-    for (String palabra : palabrasClave) {
-      if (palabra.length() >= 2) {
-        validas++;
-        if (!actualNorm.contains(palabra)) {
-          return false;
-        }
-      }
-    }
-    return validas > 0;
-  }
-
-  private static String normalizar(String texto) {
-    if (texto == null) {
-      return "";
-    }
-    String sinTildes =
-        Normalizer.normalize(texto, Normalizer.Form.NFD)
-            .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
-    String guionesUnificados = sinTildes.replaceAll("[\\u2010-\\u2015\\u2212]", "-");
-    return guionesUnificados.replaceAll("\\s+", " ").trim().toLowerCase();
   }
 }

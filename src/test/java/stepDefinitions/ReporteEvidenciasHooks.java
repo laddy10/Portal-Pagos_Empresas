@@ -18,12 +18,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFRun;
 import reportes.GeneradorReporteWord;
 
 public class ReporteEvidenciasHooks {
 
   private static final String ETIQUETA =
-      "@seleccion_pago_soluciones_fijas or @ingreso_numero_cuenta_soluciones_fijas";
+      "@pago_pse or @pago_tarjeta_credito_debito or @pago_boton_bancolombia";
   private static final String LINEA = "NO APLICA";
   private static final DateTimeFormatter FORMATO_FECHA =
       DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
@@ -86,11 +88,21 @@ public class ReporteEvidenciasHooks {
       }
       try (InputStream entrada = Files.newInputStream(reporte);
           XWPFDocument documento = new XWPFDocument(entrada)) {
-        return documento.getAllPictures().size() == cantidadEsperada;
+        return contarImagenesEnCuerpo(documento) == cantidadEsperada;
       }
     } catch (IOException | RuntimeException exception) {
       return false;
     }
+  }
+
+  private static int contarImagenesEnCuerpo(XWPFDocument documento) {
+    int total = 0;
+    for (XWPFParagraph parrafo : documento.getParagraphs()) {
+      for (XWPFRun run : parrafo.getRuns()) {
+        total += run.getEmbeddedPictures().size();
+      }
+    }
+    return total;
   }
 
   private static void eliminarCarpetaDeEvidenciasTemporales(Path directorioEvidencias) {
