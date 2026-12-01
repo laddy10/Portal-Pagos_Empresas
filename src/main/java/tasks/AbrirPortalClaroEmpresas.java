@@ -22,11 +22,9 @@ public class AbrirPortalClaroEmpresas implements Task {
 
   @Override
   public <T extends Actor> void performAs(T actor) {
-    String clave = System.getenv("PORTAL_PAGOS_PASSWORD");
-
     actor.attemptsTo(
         NavegarA.laUrl(PaginaClaroEmpresas.URL),
-        IngresarClaveAccesoPruebas.con(clave),
+        IngresarClaveAccesoPruebas.desdeEntorno(),
         WaitUntil.the(PaginaPortalPagosEmpresas.SELECTOR_DE_SERVICIO, isVisible())
             .forNoMoreThan(TIEMPO_ESPERA_SEGUNDOS)
             .seconds(),

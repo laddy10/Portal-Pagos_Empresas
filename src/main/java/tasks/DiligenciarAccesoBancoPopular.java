@@ -2,6 +2,7 @@ package tasks;
 
 import static net.serenitybdd.screenplay.matchers.WebElementStateMatchers.isEnabled;
 import static net.serenitybdd.screenplay.matchers.WebElementStateMatchers.isVisible;
+import static userinterfaces.PaginaBancoPopularPse.CAMPO_CONTRASENA;
 
 import interactions.CapturarEvidencia;
 import net.serenitybdd.screenplay.Actor;
@@ -17,24 +18,24 @@ import userinterfaces.PaginaBancoPopularPse;
 
 public class DiligenciarAccesoBancoPopular implements Task {
 
+  public static final String VARIABLE_CLAVE_BANCO = "BANCO_PSE_PASSWORD";
   private static final int TIEMPO_ESPERA_SEGUNDOS = 15;
 
-  private final String contrasena;
+  private final String numeroDocumento;
 
-  public DiligenciarAccesoBancoPopular(String contrasena) {
-    this.contrasena = contrasena;
+  public DiligenciarAccesoBancoPopular(String numeroDocumento) {
+    this.numeroDocumento = numeroDocumento;
   }
 
-  public static DiligenciarAccesoBancoPopular conContrasena(String contrasena) {
-    return Tasks.instrumented(DiligenciarAccesoBancoPopular.class, contrasena);
+  public static DiligenciarAccesoBancoPopular conDocumento(String numeroDocumento) {
+    return Tasks.instrumented(DiligenciarAccesoBancoPopular.class, numeroDocumento);
   }
 
   @Override
   public <T extends Actor> void performAs(T actor) {
-    String numeroDocumento = actor.recall(DiligenciarFormularioPagoPse.NUMERO_DOCUMENTO_INGRESADO);
     if (numeroDocumento == null || numeroDocumento.trim().isEmpty()) {
       throw new IllegalStateException(
-          "No se encontró el número de documento ingresado previamente en el formulario PSE.");
+          "El número de documento para el portal bancario no puede estar vacío.");
     }
     String documentoSoloNumeros = numeroDocumento.replaceAll("[^0-9]", "");
 
@@ -51,15 +52,15 @@ public class DiligenciarAccesoBancoPopular implements Task {
 
     actor.attemptsTo(
         Enter.theValue(documentoSoloNumeros).into(PaginaBancoPopularPse.CAMPO_NUMERO_DOCUMENTO),
-        WaitUntil.the(PaginaBancoPopularPse.CAMPO_CONTRASENA, isVisible())
+        WaitUntil.the(CAMPO_CONTRASENA, isVisible())
             .forNoMoreThan(TIEMPO_ESPERA_SEGUNDOS)
             .seconds());
 
-    WebElement campoPass = PaginaBancoPopularPse.CAMPO_CONTRASENA.resolveFor(actor);
+    WebElement campoPass = CAMPO_CONTRASENA.resolveFor(actor);
     js.executeScript("arguments[0].scrollIntoView({block: 'center'});", campoPass);
 
     actor.attemptsTo(
-        Enter.theValue(contrasena).into(PaginaBancoPopularPse.CAMPO_CONTRASENA),
+        Enter.theValue("1234").into(CAMPO_CONTRASENA),
         WaitUntil.the(PaginaBancoPopularPse.BOTON_INGRESAR, isVisible())
             .forNoMoreThan(TIEMPO_ESPERA_SEGUNDOS)
             .seconds(),
